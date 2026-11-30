@@ -1,5 +1,4 @@
 import ArgumentParser
-import Foundation
 import TribeOSCore
 
 @main
@@ -8,7 +7,7 @@ struct TribeOS: AsyncParsableCommand {
         commandName: "tribeos",
         abstract: "The TribeOS foundation, in the terminal.",
         version: TribeOSFoundation.version,
-        subcommands: [Doctor.self, Connections.self, SnowflakeQuery.self, Script.self],
+        subcommands: [Doctor.self, Connections.self, SnowflakeQuery.self],
         defaultSubcommand: Doctor.self
     )
 }
@@ -82,19 +81,5 @@ struct SnowflakeQuery: AsyncParsableCommand {
         let widths = table.columns.indices.map { column in cells.map { $0[column].count }.max() ?? 0 }
         let lines = cells.map { zip($0, widths).map { $0.padded(to: $1) }.joined(separator: "  ") }
         print(Panel.render(title: "Snowflake", lines: lines, footer: "\(table.rows.count) rows"))
-    }
-}
-
-struct Script: ParsableCommand {
-    static let configuration = CommandConfiguration(
-        abstract: "Run an AppleScript file (macOS only)."
-    )
-
-    @Argument(help: "Path to an .applescript or .scpt file.")
-    var path: String
-
-    func run() throws {
-        let output = try AppleScript.run(file: URL(fileURLWithPath: path))
-        if !output.isEmpty { print(output) }
     }
 }

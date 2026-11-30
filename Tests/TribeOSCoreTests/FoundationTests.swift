@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 @testable import TribeOSCore
 
@@ -30,12 +29,6 @@ func everythingRunsThroughSnowflake() {
     #expect(Connection.allCases.filter { $0 != .snowflake }.allSatisfy { $0.reachedThrough == .snowflake })
 }
 
-@Test("Text must be valid UTF-8: nothing is guessed or replaced")
-func textIsStrictUTF8() throws {
-    #expect(try AppleScript.text(Data("  ♪ Zoë 日本 😀 \\ \n".utf8)) == "♪ Zoë 日本 😀 \\")
-    #expect(throws: AppleScript.Failure.self) { try AppleScript.text(Data([0x4E, 0x59, 0xFF])) }
-}
-
 @Test("The panel pads by character and never cuts a line short")
 func panelKeepsEveryCharacter() {
     let wide = String(repeating: "😀", count: 10)
@@ -43,17 +36,3 @@ func panelKeepsEveryCharacter() {
     #expect(lines.contains { $0.contains(wide) })
     #expect(Set(lines.map(\.count)).count == 1)
 }
-
-#if !os(macOS)
-@Test("AppleScript refuses to run off macOS")
-func appleScriptNeedsMacOS() {
-    #expect(throws: AppleScript.Failure.self) {
-        try AppleScript.run(source: "return 1")
-    }
-}
-#else
-@Test("AppleScript runs on macOS")
-func appleScriptRuns() throws {
-    #expect(try AppleScript.run(source: "return 1 + 1") == "2")
-}
-#endif

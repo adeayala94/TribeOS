@@ -64,15 +64,13 @@ TribeOS sits under both. On iOS it is the base each stand-alone app is built
 on. On macOS it is also what lets the apps talk to each other. One foundation,
 two platforms.
 
-## The Three Suites
+## The Two Suites
 
 - **Microsoft Office** holds the corporate half of the economy.
 - **iWork** is for the other half: the roughly 35 million small and
   medium-sized businesses.
-- **Google Workspace** sits between them as the middle layer, mediating
-  between a business's internal and external stakeholders.
 
-With those three in place and talking through one foundation, the layers
+With those two in place and talking through one foundation, the layers
 businesses bolt on today to make their software cooperate (Okta for identity,
 Cloudflare for the edge, Zapier for glue) are no longer needed.
 
@@ -128,7 +126,7 @@ measured by what grows on top of their work.
 
 **Wants and needs:**
 - *Physical:* a small, legible, dependency-pinned Swift foundation that
-  builds, tests and installs from the terminal with no ceremony.
+  builds and tests from the terminal with no ceremony.
 - *Emotional:* confidence in what is underneath them, and pride in being the
   soil rather than the tree.
 
@@ -196,9 +194,8 @@ The proof is only what exists today.
 
 - **Every package is proven, not just listed.** `tribeos doctor` exercises all
   eleven foundation packages with a real call and fails loudly if any break.
-- **Built only on Apple's open-source Swift packages.** Versions are pinned in
-  `Package.resolved`.
-- **100% Swift and AppleScript.** One package, one command, no GUI.
+- **Built only on Apple's open-source Swift packages.**
+- **100% Swift.** One package, one command, no GUI.
 - **Tested.** Every check is also a test.
 - **Small enough to read.** The whole foundation is a handful of files.
 
@@ -209,8 +206,8 @@ the Mac on this, and it will stand."
 
 ## Physical Response
 
-They clone it, run `swift run tribeos`, see every package in order, and
-install the command. Then they build their own layer on `TribeOSCore`.
+They clone it, run `swift run tribeos` and see every package in order. Then
+they build their own layer on `TribeOSCore`.
 
 ## Brand Personality
 
@@ -226,7 +223,7 @@ The guide to building right is *The Emerald Tablets of Thoth the Atlantean*
 | **Curves, not angles** | "Seek ye to move not in angles but curves." (VIII) | Rounded corners on everything. No hard corners, anywhere. |
 | **Balance, not symmetry** | "Order and balance are the Law of the Cosmos." (IV) | Layouts are asymmetrical and balanced by weight, never mirrored. |
 | **Silence is of great profit** | "An abundance of speech profiteth nothing." (III) | Quiet output, nothing decorative that doesn't carry meaning. |
-| **Cause and effect** | "Be sure the effects that ye bring forth are ever causes of more perfect effects." (XII) | Every package is proven by a live check and a test. Dependencies are pinned. |
+| **Cause and effect** | "Be sure the effects that ye bring forth are ever causes of more perfect effects." (XII) | Every package is proven by a live check and a test. |
 | **Keeper of records** | "Preserve my record, guide shall it be." (II) | The README is updated first, always. |
 | **Nothing lost** | "All through the ages has knowledge existed; never been changed, though buried in darkness; never been lost, though forgotten by man." (IX) | Text is UTF-8 everywhere, never Mac OS Roman or Latin. Nothing is guessed, dropped or replaced. |
 
@@ -264,29 +261,23 @@ as well as newer compilers.
 TribeOS/
 ├── README.md                 the brief; updated first, always
 ├── Package.swift             the package and its eleven dependencies
-├── Package.resolved          pinned dependency versions
 ├── Sources/
 │   ├── TribeOSCore/          the foundation library
 │   │   ├── FoundationChecks.swift   one live check per package
 │   │   ├── Connections.swift        the four connections and their roles
 │   │   ├── Snowflake.swift          the one SDK: Snowflake's SQL API
-│   │   ├── Panel.swift              terminal output in the house style
-│   │   └── AppleScript.swift        runs AppleScript through osascript
+│   │   └── Panel.swift              terminal output in the house style
 │   └── tribeos/              the terminal command
 │       └── TribeOS.swift
-├── Tests/
-│   └── TribeOSCoreTests/     tests for the checks, connections, Snowflake, panel and AppleScript
-└── Scripts/
-    ├── install.sh            build and install the tribeos command
-    └── hello.applescript     smoke test for the AppleScript bridge
+└── Tests/
+    └── TribeOSCoreTests/     tests for the checks, connections, Snowflake and panel
 ```
 
-## Build, Run, Install
+## Build and Run
 
 Requires Swift 6.0 or later, on macOS 15+ (Xcode 16+) or Linux. The
 `TribeOSCore` library also declares iOS 18+ so iOS apps can build on it; the
-`tribeos` command and the AppleScript bridge are macOS only. The iOS build has
-not been tested yet. All commands run in a terminal from the
+iOS build has not been tested yet. All commands run in a terminal from the
 project folder.
 
 Build:
@@ -307,12 +298,6 @@ Test:
 swift test
 ```
 
-Install the `tribeos` command into `~/.local/bin`:
-
-```bash
-Scripts/install.sh
-```
-
 ## The Command
 
 | Command | What it does |
@@ -320,12 +305,11 @@ Scripts/install.sh
 | `tribeos` or `tribeos doctor` | Runs a live check of all eleven packages and prints the result. Exits non-zero if any fail. |
 | `tribeos connections` | Lists the four connections by role and how each is reached. |
 | `tribeos snowflake "<sql>"` | Runs SQL on Snowflake and prints the rows. Reads `TRIBEOS_SNOWFLAKE_ACCOUNT`, and optionally `TRIBEOS_SNOWFLAKE_TOKEN` (a programmatic access token; leave it unset when the network adds it), `TRIBEOS_SNOWFLAKE_ROLE` and `TRIBEOS_SNOWFLAKE_WAREHOUSE`. |
-| `tribeos script <file>` | Runs an AppleScript file (macOS only). Try `tribeos script Scripts/hello.applescript`. |
 | `tribeos --version` | Prints the version. |
 
 ## Outline
 
-1. **Foundation** (this build): package, eleven dependencies, `tribeos doctor`, the four connections declared, AppleScript bridge, install script.
+1. **Foundation** (this build): package, eleven dependencies, `tribeos doctor`, the four connections declared.
 2. **The one SDK**: a Swift Snowflake client in `TribeOSCore`, proven against a live account from the terminal. Started: `Snowflake` and `tribeos snowflake`; the live proof is next.
 3. **Through the rails**: bring governance (Cisco) and pipes (Red Hat, IBM) in through Snowflake.
 4. **The suite**: connect SpiralERP and iWork on top of `TribeOSCore`.
@@ -334,7 +318,7 @@ Scripts/install.sh
 ## Names and Affiliation
 
 TribeOS is an independent project. It is not affiliated with, sponsored by or
-endorsed by Apple, Microsoft, Google, GitHub, Snowflake, Cisco, Red Hat, IBM
+endorsed by Apple, Microsoft, GitHub, Snowflake, Cisco, Red Hat, IBM
 or any other company named here. Their
 product names are used here only to describe a category ("Dynamics 365-class",
 "a GitHub for Apple") or a system TribeOS intends to connect to. All
