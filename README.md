@@ -228,10 +228,12 @@ The guide to building right is *The Emerald Tablets of Thoth the Atlantean*
 | **Silence is of great profit** | "An abundance of speech profiteth nothing." (III) | Quiet output, nothing decorative that doesn't carry meaning. |
 | **Cause and effect** | "Be sure the effects that ye bring forth are ever causes of more perfect effects." (XII) | Every package is proven by a live check and a test. Dependencies are pinned. |
 | **Keeper of records** | "Preserve my record, guide shall it be." (II) | The README is updated first, always. |
+| **Nothing lost** | "All through the ages has knowledge existed; never been changed, though buried in darkness; never been lost, though forgotten by man." (IX) | Text is UTF-8 everywhere, never Mac OS Roman or Latin. Nothing is guessed, dropped or replaced. |
 
 **Design law**, for anything TribeOS shows: everything has rounded corners,
 and everything is asymmetrical. The `tribeos` panel already follows it:
-rounded box corners, title top-left, summary bottom-right.
+rounded box corners, title top-left, summary bottom-right. Type: New York for
+reading, a rounded San Francisco for the terminal and Xcode.
 
 ---
 
@@ -267,6 +269,7 @@ TribeOS/
 │   ├── TribeOSCore/          the foundation library
 │   │   ├── FoundationChecks.swift   one live check per package
 │   │   ├── Connections.swift        the four connections and their roles
+│   │   ├── Panel.swift              terminal output in the house style
 │   │   └── AppleScript.swift        runs AppleScript through osascript
 │   └── tribeos/              the terminal command
 │       └── TribeOS.swift

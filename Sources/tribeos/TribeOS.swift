@@ -37,7 +37,7 @@ struct Doctor: AsyncParsableCommand {
             : "\(failures) of \(rows.count) packages out of order"
         let width = rows.map(\.package.count).max() ?? 0
         let lines = rows.map { row in
-            "\(row.ok ? "●" : "○") \(row.package.padding(toLength: width, withPad: " ", startingAt: 0))  \(row.detail)"
+            "\(row.ok ? "●" : "○") \(row.package.padded(to: width))  \(row.detail)"
         }
         print(Panel.render(title: "TribeOS \(TribeOSFoundation.version)", lines: lines, footer: summary))
         if failures > 0 { throw ExitCode.failure }
@@ -58,8 +58,7 @@ struct Connections: ParsableCommand {
         }
         let nameWidth = rows.map(\.1.count).max() ?? 0
         let lines = rows.map { role, names, path in
-            "\(role.padding(toLength: width, withPad: " ", startingAt: 0))  "
-                + "\(names.padding(toLength: nameWidth, withPad: " ", startingAt: 0))  \(path)"
+            "\(role.padded(to: width))  \(names.padded(to: nameWidth))  \(path)"
         }
         let footer = "one SDK, \(Connection.allCases.count) connections"
         print(Panel.render(title: "TribeOS connects to", lines: lines, footer: footer))
@@ -77,23 +76,5 @@ struct Script: ParsableCommand {
     func run() throws {
         let output = try AppleScript.run(file: URL(fileURLWithPath: path))
         if !output.isEmpty { print(output) }
-    }
-}
-
-/// Terminal output in the house style: rounded corners, weight off-centre.
-enum Panel {
-    static func render(title: String, lines: [String], footer: String) -> String {
-        let inner = max(lines.map(\.count).max() ?? 0, title.count + 6, footer.count + 6) + 2
-        func rule(_ left: String, _ label: String, _ right: String, labelAtEnd: Bool) -> String {
-            let tag = " \(label) "
-            let fill = String(repeating: "─", count: inner - tag.count - 1)
-            return labelAtEnd ? "\(left)\(fill)\(tag)─\(right)" : "\(left)─\(tag)\(fill)\(right)"
-        }
-        var out = [rule("╭", title, "╮", labelAtEnd: false)]
-        for line in lines {
-            out.append("│ \(line.padding(toLength: inner - 1, withPad: " ", startingAt: 0))│")
-        }
-        out.append(rule("╰", footer, "╯", labelAtEnd: true))
-        return out.joined(separator: "\n")
     }
 }
