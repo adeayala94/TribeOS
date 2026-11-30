@@ -152,13 +152,13 @@ The list is closed. Nothing else gets wired in, and nothing bypasses the
 rails. Adding a fifth, or a second direct connection, means changing this
 brief first.
 
-The one SDK is TribeOS's own Snowflake client, to be written in Swift on the
-foundation packages against Snowflake's SQL REST API (Snowflake publishes no
-Swift SDK).
+The one SDK is TribeOS's own Snowflake client, written in Swift against
+Snowflake's SQL API (Snowflake publishes no Swift SDK).
 
 Status: the four and their paths are declared in code (`tribeos connections`)
-and guarded by tests. Nothing is wired to a live service yet, and how Cisco,
-Red Hat and IBM are bridged into Snowflake is still to be designed.
+and guarded by tests. Snowflake is reached with `tribeos snowflake "<sql>"`,
+tested against sample replies but not yet a live account. How Cisco, Red Hat
+and IBM are bridged into Snowflake is still to be designed.
 
 ## The Value Case
 
@@ -269,12 +269,13 @@ TribeOS/
 │   ├── TribeOSCore/          the foundation library
 │   │   ├── FoundationChecks.swift   one live check per package
 │   │   ├── Connections.swift        the four connections and their roles
+│   │   ├── Snowflake.swift          the one SDK: Snowflake's SQL API
 │   │   ├── Panel.swift              terminal output in the house style
 │   │   └── AppleScript.swift        runs AppleScript through osascript
 │   └── tribeos/              the terminal command
 │       └── TribeOS.swift
 ├── Tests/
-│   └── TribeOSCoreTests/     tests for the checks, connections and AppleScript bridge
+│   └── TribeOSCoreTests/     tests for the checks, connections, Snowflake, panel and AppleScript
 └── Scripts/
     ├── install.sh            build and install the tribeos command
     └── hello.applescript     smoke test for the AppleScript bridge
@@ -318,13 +319,14 @@ Scripts/install.sh
 |---|---|
 | `tribeos` or `tribeos doctor` | Runs a live check of all eleven packages and prints the result. Exits non-zero if any fail. |
 | `tribeos connections` | Lists the four connections by role and how each is reached. |
+| `tribeos snowflake "<sql>"` | Runs SQL on Snowflake and prints the rows. Reads `TRIBEOS_SNOWFLAKE_ACCOUNT` and `TRIBEOS_SNOWFLAKE_TOKEN` (a programmatic access token), and optionally `TRIBEOS_SNOWFLAKE_ROLE` and `TRIBEOS_SNOWFLAKE_WAREHOUSE`. |
 | `tribeos script <file>` | Runs an AppleScript file (macOS only). Try `tribeos script Scripts/hello.applescript`. |
 | `tribeos --version` | Prints the version. |
 
 ## Outline
 
 1. **Foundation** (this build): package, eleven dependencies, `tribeos doctor`, the four connections declared, AppleScript bridge, install script.
-2. **The one SDK**: a Swift Snowflake client in `TribeOSCore`, proven against a live account from the terminal.
+2. **The one SDK**: a Swift Snowflake client in `TribeOSCore`, proven against a live account from the terminal. Started: `Snowflake` and `tribeos snowflake`; the live proof is next.
 3. **Through the rails**: bring governance (Cisco) and pipes (Red Hat, IBM) in through Snowflake.
 4. **The suite**: connect SpiralERP and iWork on top of `TribeOSCore`.
 5. **The surface**: the B2B store and the developer platform, built last and to the design law.

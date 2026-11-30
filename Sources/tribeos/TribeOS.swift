@@ -8,7 +8,7 @@ struct TribeOS: AsyncParsableCommand {
         commandName: "tribeos",
         abstract: "The TribeOS foundation, in the terminal.",
         version: TribeOSFoundation.version,
-        subcommands: [Doctor.self, Connections.self, Script.self],
+        subcommands: [Doctor.self, Connections.self, SnowflakeQuery.self, Script.self],
         defaultSubcommand: Doctor.self
     )
 }
@@ -62,6 +62,26 @@ struct Connections: ParsableCommand {
         }
         let footer = "one SDK, \(Connection.allCases.count) connections"
         print(Panel.render(title: "TribeOS connects to", lines: lines, footer: footer))
+    }
+}
+
+struct SnowflakeQuery: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "snowflake",
+        abstract: "Run SQL on Snowflake, the rails. Reads TRIBEOS_SNOWFLAKE_ACCOUNT and TRIBEOS_SNOWFLAKE_TOKEN."
+    )
+
+    @Argument(help: "The SQL to run.")
+    var sql: String
+
+    func run() async throws {
+        let table = try await Snowflake.fromEnvironment().run(sql)
+        let cells = [table.columns] + table.rows.map { row in
+            table.columns.indices.map { row.indices.contains($0) ? row[$0] ?? "NULL" : "" }
+        }
+        let widths = table.columns.indices.map { column in cells.map { $0[column].count }.max() ?? 0 }
+        let lines = cells.map { zip($0, widths).map { $0.padded(to: $1) }.joined(separator: "  ") }
+        print(Panel.render(title: "Snowflake", lines: lines, footer: "\(table.rows.count) rows"))
     }
 }
 
