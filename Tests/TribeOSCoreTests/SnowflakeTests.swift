@@ -43,6 +43,12 @@ func snowflakeCollectsEveryRow() async throws {
     #expect(!sent.contains("warehouse"))
 }
 
+@Test("Only the account is required; the token may come from the network")
+func snowflakeNeedsOnlyAnAccount() {
+    #expect(throws: Never.self) { try Snowflake.fromEnvironment(["TRIBEOS_SNOWFLAKE_ACCOUNT": "myorg-myaccount"]) }
+    #expect(throws: Snowflake.Failure.self) { try Snowflake.fromEnvironment([:]) }
+}
+
 @Test("A Snowflake error comes back with Snowflake's own message")
 func snowflakeReportsErrors() async throws {
     let snowflake = Snowflake(role: nil, warehouse: nil) { _, _, _ in

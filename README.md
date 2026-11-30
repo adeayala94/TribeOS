@@ -319,7 +319,7 @@ Scripts/install.sh
 |---|---|
 | `tribeos` or `tribeos doctor` | Runs a live check of all eleven packages and prints the result. Exits non-zero if any fail. |
 | `tribeos connections` | Lists the four connections by role and how each is reached. |
-| `tribeos snowflake "<sql>"` | Runs SQL on Snowflake and prints the rows. Reads `TRIBEOS_SNOWFLAKE_ACCOUNT` and `TRIBEOS_SNOWFLAKE_TOKEN` (a programmatic access token), and optionally `TRIBEOS_SNOWFLAKE_ROLE` and `TRIBEOS_SNOWFLAKE_WAREHOUSE`. |
+| `tribeos snowflake "<sql>"` | Runs SQL on Snowflake and prints the rows. Reads `TRIBEOS_SNOWFLAKE_ACCOUNT`, and optionally `TRIBEOS_SNOWFLAKE_TOKEN` (a programmatic access token; leave it unset when the network adds it), `TRIBEOS_SNOWFLAKE_ROLE` and `TRIBEOS_SNOWFLAKE_WAREHOUSE`. |
 | `tribeos script <file>` | Runs an AppleScript file (macOS only). Try `tribeos script Scripts/hello.applescript`. |
 | `tribeos --version` | Prints the version. |
 

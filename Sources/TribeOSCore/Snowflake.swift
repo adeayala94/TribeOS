@@ -29,7 +29,8 @@ public struct Snowflake: Sendable {
     }
 
     /// `account` is an account identifier such as `myorg-myaccount`, or a full host name.
-    public init(account: String, token: String, role: String? = nil, warehouse: String? = nil) {
+    /// With no `token`, no `Authorization` header is sent: the network (a proxy secret) supplies it.
+    public init(account: String, token: String? = nil, role: String? = nil, warehouse: String? = nil) {
         let host = account.contains(".") ? account : "\(account).snowflakecomputing.com"
         self.init(role: role, warehouse: warehouse) { method, path, body in
             guard let url = URL(string: "https://\(host)\(path)") else {
@@ -38,7 +39,7 @@ public struct Snowflake: Sendable {
             var request = URLRequest(url: url)
             request.httpMethod = method
             request.httpBody = body
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
             request.setValue("PROGRAMMATIC_ACCESS_TOKEN", forHTTPHeaderField: "X-Snowflake-Authorization-Token-Type")
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -48,17 +49,16 @@ public struct Snowflake: Sendable {
         }
     }
 
-    /// Reads `TRIBEOS_SNOWFLAKE_ACCOUNT` and `TRIBEOS_SNOWFLAKE_TOKEN`, and optionally
+    /// Reads `TRIBEOS_SNOWFLAKE_ACCOUNT`, and optionally `TRIBEOS_SNOWFLAKE_TOKEN`,
     /// `TRIBEOS_SNOWFLAKE_ROLE` and `TRIBEOS_SNOWFLAKE_WAREHOUSE`.
     public static func fromEnvironment(
         _ environment: [String: String] = ProcessInfo.processInfo.environment
     ) throws -> Snowflake {
-        guard let account = environment["TRIBEOS_SNOWFLAKE_ACCOUNT"],
-              let token = environment["TRIBEOS_SNOWFLAKE_TOKEN"] else {
-            throw Failure(description: "Set TRIBEOS_SNOWFLAKE_ACCOUNT and TRIBEOS_SNOWFLAKE_TOKEN.")
+        guard let account = environment["TRIBEOS_SNOWFLAKE_ACCOUNT"] else {
+            throw Failure(description: "Set TRIBEOS_SNOWFLAKE_ACCOUNT.")
         }
         return Snowflake(
-            account: account, token: token,
+            account: account, token: environment["TRIBEOS_SNOWFLAKE_TOKEN"],
             role: environment["TRIBEOS_SNOWFLAKE_ROLE"], warehouse: environment["TRIBEOS_SNOWFLAKE_WAREHOUSE"]
         )
     }

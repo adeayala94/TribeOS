@@ -68,7 +68,7 @@ struct Connections: ParsableCommand {
 struct SnowflakeQuery: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "snowflake",
-        abstract: "Run SQL on Snowflake, the rails. Reads TRIBEOS_SNOWFLAKE_ACCOUNT and TRIBEOS_SNOWFLAKE_TOKEN."
+        abstract: "Run SQL on Snowflake, the rails. Reads TRIBEOS_SNOWFLAKE_ACCOUNT."
     )
 
     @Argument(help: "The SQL to run.")
