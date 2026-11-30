@@ -1,0 +1,85 @@
+import ArgumentParser
+import TribeOSCore
+
+@main
+struct TribeOS: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "tribeos",
+        abstract: "The TribeOS foundation, in the terminal.",
+        version: TribeOSFoundation.version,
+        subcommands: [Doctor.self, Connections.self, SnowflakeQuery.self],
+        defaultSubcommand: Doctor.self
+    )
+}
+
+struct Doctor: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Check that every foundation package is linked and working."
+    )
+
+    func run() async throws {
+        var rows: [(ok: Bool, package: String, detail: String)] = [
+            (true, "swift-argument-parser", "parsed this command"),
+        ]
+        for check in TribeOSFoundation.checks {
+            do {
+                rows.append((true, check.package, try await check.run()))
+            } catch {
+                rows.append((false, check.package, "\(error)"))
+            }
+        }
+        rows.sort { $0.package < $1.package }
+
+        let failures = rows.filter { !$0.ok }.count
+        let summary = failures == 0
+            ? "\(rows.count) of \(rows.count) packages in order"
+            : "\(failures) of \(rows.count) packages out of order"
+        let width = rows.map(\.package.count).max() ?? 0
+        let lines = rows.map { row in
+            "\(row.ok ? "●" : "○") \(row.package.padded(to: width))  \(row.detail)"
+        }
+        print(Panel.render(title: "TribeOS \(TribeOSFoundation.version)", lines: lines, footer: summary))
+        if failures > 0 { throw ExitCode.failure }
+    }
+}
+
+struct Connections: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "List the only systems TribeOS connects to, by role."
+    )
+
+    func run() {
+        let width = Role.allCases.map(\.rawValue.count).max() ?? 0
+        let rows = Role.allCases.map { role in
+            let members = Connection.serving(role)
+            let path = members.first?.reachedThrough.map { "through \($0.name)" } ?? "direct"
+            return (role.rawValue, members.map(\.name).joined(separator: ", "), path)
+        }
+        let nameWidth = rows.map(\.1.count).max() ?? 0
+        let lines = rows.map { role, names, path in
+            "\(role.padded(to: width))  \(names.padded(to: nameWidth))  \(path)"
+        }
+        let footer = "one SDK, \(Connection.allCases.count) connections"
+        print(Panel.render(title: "TribeOS connects to", lines: lines, footer: footer))
+    }
+}
+
+struct SnowflakeQuery: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "snowflake",
+        abstract: "Run SQL on Snowflake, the rails. Reads TRIBEOS_SNOWFLAKE_ACCOUNT."
+    )
+
+    @Argument(help: "The SQL to run.")
+    var sql: String
+
+    func run() async throws {
+        let table = try await Snowflake.fromEnvironment().run(sql)
+        let cells = [table.columns] + table.rows.map { row in
+            table.columns.indices.map { row.indices.contains($0) ? row[$0] ?? "NULL" : "" }
+        }
+        let widths = table.columns.indices.map { column in cells.map { $0[column].count }.max() ?? 0 }
+        let lines = cells.map { zip($0, widths).map { $0.padded(to: $1) }.joined(separator: "  ") }
+        print(Panel.render(title: "Snowflake", lines: lines, footer: "\(table.rows.count) rows"))
+    }
+}
